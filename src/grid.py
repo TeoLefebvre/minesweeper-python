@@ -64,32 +64,39 @@ class Grid:
     
     def click(self, button, l, c):
         case = self.cases[l][c]
-        if button == 1 and not case.flag:
+        if button == 1:
             self.left_click(case)
         elif button == 3:
             self.right_click(case)
     
-    def right_click(self, case):
-        if case.flag:
-            case.draw(LIGHT_GREY)
-            case.flag = False
-            self.game.update_bomb_counter(1)
-        elif not case.revealed:
-            case.draw(MIDDLE_GREY)
-            flag = pygame.image.load('assets/flag.png')
-            flag = pygame.transform.scale(flag, (0.8*self.case_width, 0.8*self.case_width))
-            flag_rect = flag.get_rect()
-            flag_rect.centerx = case.x + self.case_width // 2
-            flag_rect.centery = case.y + self.case_width // 2
-            self.game.screen.blit(flag, flag_rect)
-            self.game.update_bomb_counter(-1)
-            case.flag = True
-
     def left_click(self, case):
         if case.revealed:
             self.spread(case)
         else:
+            if case.flag:
+                self.remove_flag(case)
+            else:
+                self.add_flag(case)
+
+    def right_click(self, case):
+        if not case.revealed and not case.flag:
             self.reveal(case)
+
+    def add_flag(self, case):
+        case.draw(MIDDLE_GREY)
+        flag = pygame.image.load('assets/flag.png')
+        flag = pygame.transform.scale(flag, (0.8*self.case_width, 0.8*self.case_width))
+        flag_rect = flag.get_rect()
+        flag_rect.centerx = case.x + self.case_width // 2
+        flag_rect.centery = case.y + self.case_width // 2
+        self.game.screen.blit(flag, flag_rect)
+        self.game.update_bomb_counter(-1)
+        case.flag = True
+    
+    def remove_flag(self, case):
+        case.draw(LIGHT_GREY)
+        case.flag = False
+        self.game.update_bomb_counter(1)
 
     def print_number(self, case, nb):
         if nb == 1:

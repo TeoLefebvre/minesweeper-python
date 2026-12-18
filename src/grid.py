@@ -19,24 +19,34 @@ class Grid:
         self.win = False
         self.loose = False
         self.case_width = case_width
-
         for l in range(nl):
             line = []
             for c in range(nc):
                 line.append(Case(game.screen, l, c, self.x, self.y, case_width))
             self.cases.append(line)
+
+    def define_bomb(self, first_case: Case):
+        min_safe_case = min(self.nb_cases_to_reveal, 5)
+        max_safe_case = max(min_safe_case, self.nb_cases_to_reveal // 10)
+        nb_safe_cases = randint(min_safe_case, max_safe_case)
+        safe_cases = [first_case]
+        neighbours = self.select_neighbours(first_case)
+        while len(safe_cases) < nb_safe_cases:
+            new_case = neighbours.pop(0)
+            safe_cases.append(new_case)
+            new_neighbours = self.select_neighbours(new_case)
+            for neighbour in new_neighbours:
+                if not neighbour in neighbours:
+                    neighbours.append(neighbour) 
         
-        for i in range(self.nb_bomb):
-            self.choose_bomb()
-            
-    def choose_bomb(self):
-        c = randint(0, self.nc - 1)
-        l = randint(0, self.nl - 1)
-        case = self.cases[l][c]
-        if case.bomb:
-            self.choose_bomb()
-        else:
-            case.bomb = True
+        counter = 0
+        while counter < self.nb_bomb:
+            c = randint(0, self.nc - 1)
+            l = randint(0, self.nl - 1)
+            case = self.cases[l][c]
+            if not case.bomb and not case in safe_cases:
+                case.bomb = True
+                counter += 1
     
     def see_bomb(self, case):
         nb_bomb = 0
@@ -101,8 +111,9 @@ class Grid:
             case.revealed = True
             self.nb_cases_revealed += 1
             if self.nb_cases_revealed == 1:
+                self.define_bomb(case)
                 self.game.start()
-            elif self.nb_cases_revealed == self.nb_cases_to_reveal:
+            if self.nb_cases_revealed == self.nb_cases_to_reveal:
                 self.win = True
                 self.game_over()
             case.draw(MIDDLE_GREY)
@@ -126,10 +137,10 @@ class Grid:
 
     def spread(self, case):
         if not case.bomb:
-            neighbours = self.select_neighbours(case)
             nb_flag = self.see_flag(case)
             nb_bomb = self.see_bomb(case)
             if nb_flag == nb_bomb:
+                neighbours = self.select_neighbours(case)
                 for neighbour in neighbours:
                     case = self.cases[neighbour.l][neighbour.c]
                     if not case.flag:

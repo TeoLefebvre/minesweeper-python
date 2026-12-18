@@ -47,7 +47,7 @@ class Game:
 
     def refresh_bomb_counter(self):
         x_play_button = self.screen.get_width()//2 - 100
-        bomb_counter_background = pygame.draw.rect(self.screen, LIGHT_GREY, [x_play_button - 80, 20, 60, 40])
+        pygame.draw.rect(self.screen, LIGHT_GREY, [x_play_button - 120, 20, 100, 40])
         bomb_counter_text = self.font.render(f'{self.current_bomb}', 1, RED)
         self.screen.blit(bomb_counter_text, [x_play_button - 70, 25])
 
